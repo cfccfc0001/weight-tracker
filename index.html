@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="體重管控">
+    <meta name="theme-color" content="#f4f7f6">
+    
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA2Qzc1NSIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNMjU2IDgwYy05Ny4yIDAtMTc2IDc4LjgtMTc2IDE3NnM3OC44IDE3NiAxNzYgMTc2IDE3Ni03OC44IDE3Ni0xNzZTMzUzLjIgODAgMjU2IDgwek0yNTYgMzg0Yy03MC43IDAtMTI4LTU3LjMtMTI4LTEyOFMxODUuMyAxMjggMjU2IDgwem0wIDY0YzcwLjcgMCAxMjggNTcuMyAxMjggMTI4cy01Ny4zIDEyOC0xMjggMTI4LTEyOC01Ny4zLTEyOC0xMjggNTcuMy0xMjggMTI4LTEyOHoiLz48Y2lyY2xlIGZpbGw9IndoaXRlIiBjeD0iMjU2IiBjeT0iMjU2IiByPSI2NCIvPjwvc3ZnPg==">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA2Qzc1NSIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNMjU2IDgwYy05Ny4yIDAtMTc2IDc4LjgtMTc2IDE3NnM3OC44IDE3NiAxNzYgMTc2IDE3Ni03OC44IDE3Ni0xNzZTMzUzLjIgODAgMjU2IDgwek0yNTYgMzg0Yy03MC43IDAtMTI4LTU3LjMtMTI4LTEyOFMxODUuMyAxMjggMjU2IDgwem0wIDY0YzcwLjcgMCAxMjggNTcuMyAxMjggMTI4cy01Ny4zIDEyOC0xMjggMTI4LTEyOC01Ny4zLTEyOC0xMjggNTcuMy0xMjggMTI4LTEyOHoiLz48Y2lyY2xlIGZpbGw9IndoaXRlIiBjeD0iMjU2IiBjeT0iMjU2IiByPSI2NCIvPjwvc3ZnPg==">
+
+    <base target="_top">
+    <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+      :root { --primary-color: #06C755; --secondary-color: #27ae60; --bg-color: #f4f7f6; --card-bg: #ffffff; --text-main: #2c3e50; --text-sub: #7f8c8d; }
+      body { font-family: '微軟正黑體', sans-serif; padding: 0; margin: 0; background-color: var(--bg-color); color: var(--text-main); padding-bottom: 80px; -webkit-tap-highlight-color: transparent; }
+      .container { background: var(--card-bg); padding: 25px 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 480px; margin: 15px auto; box-sizing: border-box; }
+      
+      /* 標題與文字設定 */
+      h2 { text-align: center; color: var(--text-main); margin-bottom: 25px; margin-top: 0; font-size: 22px; }
+      label { font-weight: bold; color: #34495e; display: block; margin-top: 18px; font-size: 14px; }
+      
+      /* 表單元素 */
+      input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea { 
+        width: 100%; padding: 14px; margin-top: 6px; border-radius: 10px; border: 1px solid #dcdfe6; 
+        box-sizing: border-box; font-size: 16px; transition: 0.3s;
+      }
+      input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.1); }
+      textarea { resize: none; height: 90px; }
+      
+      /* 密碼切換器 */
+      .password-wrapper { position: relative; width: 100%; }
+      .password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; padding: 10px; font-size: 18px; color: var(--text-sub); z-index: 10; }
+      
+      /* 按鈕樣式 */
+      button { background-color: var(--primary-color); color: white; border: none; padding: 16px; font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; width: 100%; margin-top: 25px; box-shadow: 0 4px 12px rgba(6, 199, 85, 0.2); transition: 0.2s; }
+      button:active { transform: scale(0.97); }
+      button:disabled { background-color: #bdc3c7; box-shadow: none; }
+      .btn-secondary { background-color: #f0f2f5; color: var(--text-main); margin-top: 12px; box-shadow: none; }
+      .btn-danger { background-color: #ff4d4f; color: white; margin-top: 12px; }
+      
+      /* 膠囊按鈕選擇器 */
+      .capsule-group { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+      .capsule-option { flex: 1; min-width: 80px; position: relative; }
+      .capsule-option input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+      .capsule-label { display: flex; justify-content: center; align-items: center; padding: 12px 5px; background-color: white; border: 2px solid #e0e6ed; border-radius: 50px; cursor: pointer; font-weight: bold; color: var(--text-sub); transition: 0.2s; font-size: 14px; text-align: center; }
+      .capsule-option input:checked + .capsule-label { border-color: var(--primary-color); background-color: #e8f8ef; color: var(--primary-color); }
+
+      /* 戰情室卡片與指標 */
+      .dashboard-card { background: #f8fafc; border: 1px solid #edf2f7; border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+      .metrics-container { display: flex; gap: 10px; margin-bottom: 20px; }
+      .metric-card { flex: 1; background: white; border-radius: 14px; padding: 15px 5px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #f1f5f9; }
+      .metric-title { font-size: 11px; color: var(--text-sub); margin-bottom: 8px; font-weight: bold; }
+      .metric-value { font-size: 18px; font-weight: bold; color: var(--text-main); }
+      .metric-sub { font-size: 11px; margin-top: 6px; font-weight: bold; }
+
+      /* 歷史清單 */
+      .history-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px dashed #e2e8f0; }
+      .history-date { font-size: 14px; color: var(--text-sub); }
+      .history-wt { font-size: 16px; font-weight: bold; }
+
+      /* 底部導覽列 */
+      #bottomNav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: white; border-top: 1px solid #edf2f7; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -5px 20px rgba(0,0,0,0.05); justify-content: space-around; align-items: center; z-index: 1000; }
+      .nav-item { flex: 1; text-align: center; color: #94a3b8; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+      .nav-item.active { color: var(--primary-color); }
+      .nav-icon { font-size: 24px; margin-bottom: 4px; }
+      .nav-text { font-size: 11px; font-weight: bold; }
+
+      /* LINE 啟動動畫與 Alert */
+      #liffLoading { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f4f7f6; z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+      .spinner { border: 4px solid rgba(6, 199, 85, 0.1); border-top: 4px solid var(--primary-color); border-radius: 50%; width: 45px; height: 45px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+      #customAlertOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+      .alert-box { background: white; padding: 30px; border-radius: 20px; text-align: center; width: 85%; max-width: 320px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+
+      #loginSection, #registerSection, #dashboardSection, #recordSection, #profileSection { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="liffLoading">
+      <div class="spinner"></div>
+      <div style="font-size: 16px; font-weight: bold; color: #2c3e50;">智慧健康雲啟動中...</div>
+    </div>
+
+    <div id="customAlertOverlay">
+      <div class="alert-box">
+        <div id="alertIcon" style="font-size:50px;margin-bottom:15px;">✨</div>
+        <div id="alertMsg" style="font-size:17px;color:#2c3e50;margin-bottom:25px;font-weight:bold;line-height:1.4;"></div>
+        <button style="padding:12px;font-size:16px;margin-top:0;" onclick="closeAlert()">確定</button>
+      </div>
+    </div>
+
+    <div id="globalHeader" style="display:none; padding: 20px 20px 0; max-width: 480px; margin: auto;">
+      <div id="userNameGreet" style="font-size: 20px; font-weight: bold; color: var(--secondary-color); text-align:center;"></div>
+      <div id="visionQuote" style="text-align:center; color: #e67e22; font-size: 15px; font-weight: bold; margin-top: 8px;"></div>
+    </div>
+
+    <div class="container">
+      <div id="loginSection">
+        <h2>體重管控中心</h2>
+        <label>帳號：</label>
+        <input type="text" id="loginAcc" placeholder="帳號不分大小寫">
+        <label>密碼：</label>
+        <div class="password-wrapper">
+          <input type="password" id="loginPwd">
+          <span class="password-toggle" onclick="togglePwd('loginPwd')">👁️</span>
+        </div>
+        <button id="loginBtn" onclick="doLogin()">登入系統</button>
+        <button class="btn-secondary" onclick="showView('registerSection')">註冊帳號</button>
+      </div>
+
+      <div id="registerSection">
+        <h2>建立成員帳號</h2>
+        <label>姓名：</label><input type="text" id="regName">
+        <label>帳號：</label><input type="text" id="regAcc">
+        <label>密碼：</label><input type="password" id="regPwd">
+        <label>身高 (cm)：</label><input type="number" id="regHeight">
+        <label>生日：<span id="rocHint" style="color:#e74c3c;font-size:12px;"></span></label>
+        <input type="date" id="regBday" onchange="updateRocHint()">
+        <button id="regBtn" onclick="doRegister()">完成註冊</button>
+        <button class="btn-secondary" onclick="showView('loginSection')">返回登入</button>
+      </div>
+
+      <div id="dashboardSection">
+        <h2>📊 數據戰情室</h2>
+        <div class="metrics-container">
+          <div class="metric-card">
+            <div class="metric-title">目前體重</div>
+            <div class="metric-value" id="curWt">-</div>
+            <div class="metric-sub" id="curBmi">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">累積變化</div>
+            <div class="metric-value" id="wtDiff">-</div>
+            <div class="metric-sub" id="diffHint">與初始相比</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">距離目標</div>
+            <div class="metric-value" id="targetGap">-</div>
+            <div class="metric-sub" id="targetVal">目標 - kg</div>
+          </div>
+        </div>
+
+        <div id="insightCard" style="display:none; padding:15px; border-radius:12px; margin-bottom:20px; font-size:14px; line-height:1.6;"></div>
+
+        <div class="dashboard-card">
+          <div style="font-weight:bold; margin-bottom:12px;">📈 近 30 天趨勢</div>
+          <div style="height:220px;"><canvas id="wtChart"></canvas></div>
+        </div>
+
+        <div class="dashboard-card">
+          <div style="font-weight:bold; margin-bottom:12px;">🕒 歷史紀錄 (近 10 筆)</div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+
+      <div id="recordSection">
+        <h2>📝 紀錄今日健康</h2>
+        <label>測量日期：</label>
+        <input type="date" id="recDate" onchange="checkOldRecord()">
+        
+        <div id="oldRecHint" style="text-align:center; font-size:13px; font-weight:bold; margin:10px 0; display:none;"></div>
+
+        <label>體重 (kg)：</label>
+        <input type="number" id="recWt" step="0.1" placeholder="必填">
+
+        <label>測量時段：</label>
+        <div class="capsule-group">
+          <label class="capsule-option"><input type="radio" name="recTime" value="起床空腹" checked><span class="capsule-label">起床空腹</span></label>
+          <label class="capsule-option"><input type="radio" name="recTime" value="睡前"><span class="capsule-label">睡前</span></label>
+          <label class="capsule-option"><input type="radio" name="recTime" value="其他"><span class="capsule-label">其他</span></label>
+        </div>
+
+        <label>排便狀態：</label>
+        <div class="capsule-group">
+          <label class="capsule-option"><input type="radio" name="recDig" value="順暢" checked><span class="capsule-label">順暢</span></label>
+          <label class="capsule-option"><input type="radio" name="recDig" value="未排便"><span class="capsule-label">今日未排</span></label>
+          <label class="capsule-option"><input type="radio" name="recDig" value="便秘"><span class="capsule-label">便秘</span></label>
+          <label class="capsule-option"><input type="radio" name="recDig" value="拉肚子"><span class="capsule-label">拉肚子</span></label>
+        </div>
+
+        <label>睡眠品質：</label>
+        <div class="capsule-group">
+          <label class="capsule-option"><input type="radio" name="recSleep" value="精神飽滿" checked><span class="capsule-label">精神飽滿</span></label>
+          <label class="capsule-option"><input type="radio" name="recSleep" value="普通"><span class="capsule-label">普通</span></label>
+          <label class="capsule-option"><input type="radio" name="recSleep" value="沒睡好"><span class="capsule-label">沒睡好</span></label>
+        </div>
+
+        <label>體脂率 (%)：</label>
+        <input type="number" id="recFat" step="0.1" placeholder="選填">
+
+        <label>備註心得：</label>
+        <textarea id="recNotes" placeholder="今天有做運動嗎？或是吃了大餐？"></textarea>
+
+        <button id="saveBtn" onclick="saveData()">儲存健康紀錄</button>
+      </div>
+
+      <div id="profileSection">
+        <h2>👤 我的設定</h2>
+        
+        <div class="dashboard-card" style="text-align:center;">
+          <div style="font-weight:bold; color:var(--primary-color); margin-bottom:10px;">LINE 一鍵登入連動</div>
+          <div id="lineStatusText" style="font-size:13px; color:var(--text-sub); margin-bottom:15px;">尚未綁定</div>
+          <button id="bindBtn" onclick="doBindLine()" style="margin-top:0;">🔗 綁定 LINE 帳號</button>
+          <button id="unbindBtn" onclick="doUnbindLine()" class="btn-secondary" style="display:none; margin-top:0;">解除 LINE 連結</button>
+        </div>
+
+        <div class="dashboard-card">
+          <div style="font-weight:bold; color:#e67e22; margin-bottom:15px;">🎯 目標規劃</div>
+          <label>初始日期：</label><input type="date" id="pInitDate">
+          <label>初始體重 (kg)：</label><input type="number" id="pInitWt" step="0.1">
+          <label>目標體重 (kg)：</label><input type="number" id="pTargetWt" step="0.1">
+          <label>健康願景：</label><textarea id="pVision"></textarea>
+          <button onclick="saveGoal()" style="background:#e67e22; margin-top:15px;">更新目標</button>
+        </div>
+
+        <div class="dashboard-card">
+          <div style="font-weight:bold; color:#2980b9; margin-bottom:15px;">🔐 修改密碼</div>
+          <label>舊密碼：</label><input type="password" id="oldP">
+          <label>新密碼：</label><input type="password" id="newP">
+          <button onclick="savePwd()" style="background:#3498db; margin-top:15px;">確認修改</button>
+        </div>
+
+        <button class="btn-danger" onclick="doLogout()">登出系統</button>
+      </div>
+    </div>
+
+    <div id="bottomNav">
+      <div class="nav-item" onclick="switchTab('dashboardSection', this)"><div class="nav-icon">📊</div><div class="nav-text">戰情室</div></div>
+      <div class="nav-item active" onclick="switchTab('recordSection', this)"><div class="nav-icon">📝</div><div class="nav-text">寫紀錄</div></div>
+      <div class="nav-item" onclick="switchTab('profileSection', this)"><div class="nav-icon">👤</div><div class="nav-text">我的</div></div>
+    </div>
+
+    <script>
+      let user = { name: "", height: 0, uid: "" };
+      let historyData = [];
+      let chart = null;
+      const LIFF_ID = '2010029889-Coq64fUB';
+
+      window.onload = () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('recDate').value = today;
+        document.getElementById('recDate').max = today;
+        initLiff();
+      };
+
+      // ====== 🚀 LINE LIFF 核心邏輯 ======
+      function initLiff() {
+        liff.init({ liffId: LIFF_ID }).then(() => {
+          if (liff.isLoggedIn()) {
+            liff.getProfile().then(p => {
+              user.uid = p.userId;
+              google.script.run.withSuccessHandler(res => {
+                if(res.success) loginSuccess(res); else showView('loginSection');
+              }).checkLineLogin(user.uid);
+            });
+          } else { showView('loginSection'); }
+        }).catch(() => showView('loginSection'));
+      }
+
+      function doBindLine() {
+        if (!liff.isLoggedIn()) { liff.login(); } 
+        else {
+          liff.getProfile().then(p => {
+            user.uid = p.userId;
+            google.script.run.withSuccessHandler(res => {
+              if(res === "success") { showAlert("✅ 綁定成功！下次點開將自動登入。","success"); updateLineUI(true); }
+              else showAlert("綁定失敗","error");
+            }).bindLineUID(user.name, user.uid);
+          });
+        }
+      }
+
+      function doUnbindLine() {
+        if(!confirm("確定解除自動登入綁定嗎？")) return;
+        google.script.run.withSuccessHandler(() => { showAlert("已解除連動"); updateLineUI(false); }).unbindLineAccount(user.name);
+      }
+
+      function updateLineUI(isBound) {
+        document.getElementById('lineStatusText').innerText = isBound ? "✅ 已與 LINE 成功連動" : "尚未連動，建議開啟以享受一鍵登入";
+        document.getElementById('lineStatusText').style.color = isBound ? "#06C755" : "#7f8c8d";
+        document.getElementById('bindBtn').style.display = isBound ? "none" : "block";
+        document.getElementById('unbindBtn').style.display = isBound ? "block" : "none";
+      }
+
+      // ====== 核心登入與視圖切換 ======
+      function loginSuccess(res) {
+        user.name = res.name; user.height = res.userHeight;
+        document.getElementById('userNameGreet').innerText = "嗨，" + user.name + "！";
+        document.getElementById('visionQuote').innerText = "🌟 " + res.vision;
+        document.getElementById('liffLoading').style.display = 'none';
+        document.getElementById('bottomNav').style.display = 'flex';
+        document.getElementById('globalHeader').style.display = 'block';
+        updateLineUI(res.isLineBound);
+        switchTab('recordSection', document.querySelectorAll('.nav-item')[1]);
+      }
+
+      function doLogin() {
+        const acc = document.getElementById('loginAcc').value;
+        const pwd = document.getElementById('loginPwd').value;
+        if(!acc || !pwd) return showAlert("請輸入帳密","error");
+        google.script.run.withSuccessHandler(res => {
+          if(res.success) loginSuccess(res); else showAlert(res.msg, "error");
+        }).loginUser(acc, pwd);
+      }
+
+      function showView(id) {
+        ['liffLoading','loginSection','registerSection','dashboardSection','recordSection', 'profileSection'].forEach(s => document.getElementById(s).style.display='none');
+        document.getElementById(id).style.display='block';
+      }
+
+      function switchTab(id, el) {
+        showView(id);
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        if(el) el.classList.add('active');
+        if(id === 'dashboardSection') refreshDashboard();
+        if(id === 'recordSection') checkOldRecord();
+        if(id === 'profileSection') google.script.run.withSuccessHandler(fillProfile).getDashboardData(user.name);
+      }
+
+      // ====== 戰情室渲染 ======
+      function refreshDashboard() { google.script.run.withSuccessHandler(renderDashboard).getDashboardData(user.name); }
+
+      function renderDashboard(data) {
+        historyData = data.history;
+        const cur = historyData.length > 0 ? historyData[historyData.length-1] : { weight: data.initialWeight };
+        document.getElementById('curWt').innerText = cur.weight + " kg";
+        
+        const h = user.height / 100;
+        if(h > 0) {
+          const bmi = (cur.weight / (h*h)).toFixed(1);
+          document.getElementById('curBmi').innerText = "BMI " + bmi;
+        }
+
+        const diff = (cur.weight - data.initialWeight).toFixed(1);
+        document.getElementById('wtDiff').innerText = (diff > 0 ? "+" : "") + diff + " kg";
+        document.getElementById('diffHint').innerText = "自 " + (data.initDate || "初始") + " 至今";
+
+        const gap = (cur.weight - data.targetWeight).toFixed(1);
+        document.getElementById('targetGap').innerText = (gap <= 0 ? "🎉 達標" : "剩 " + gap + " kg");
+        document.getElementById('targetVal').innerText = "目標 " + data.targetWeight + " kg";
+
+        updateConsultantInsight(data);
+        renderChart(historyData, data.targetWeight);
+        renderHistoryList(historyData);
+      }
+
+      function renderChart(history, target) {
+        const ctx = document.getElementById('wtChart').getContext('2d');
+        if(chart) chart.destroy();
+        chart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: history.map(i => i.date),
+            datasets: [{ label: '體重', data: history.map(i => i.weight), borderColor: '#3498db', tension: 0.3, fill: true, backgroundColor: 'rgba(52, 152, 219, 0.1)' }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { suggestedMin: target - 2 } }, plugins: { legend: { display: false } } }
+        });
+      }
+
+      function renderHistoryList(history) {
+        const list = document.getElementById('historyList');
+        list.innerHTML = [...history].reverse().slice(0,10).map(i => `
+          <div class="history-item">
+            <div class="history-date">${i.date} <small style="color:#bdc3c7">${i.timeOfDay}</small></div>
+            <div class="history-wt">${i.weight} kg</div>
+          </div>
+        `).join('');
+      }
+
+      function updateConsultantInsight(data) {
+        const card = document.getElementById('insightCard');
+        card.style.display = 'block';
+        if(historyData.length < 3) {
+          card.innerHTML = "💡 <b>顧問正觀察中：</b>請持續紀錄 3 天，我將能為您分析生理規律！";
+          card.style.background = "#f1f2f6"; card.style.color = "#7f8c8d";
+          return;
+        }
+        const last = historyData[historyData.length-1];
+        const prev = historyData[historyData.length-2];
+        const diff = last.weight - prev.weight;
+        
+        if(last.digestion === '拉肚子' && diff <= -0.8) {
+          card.innerHTML = "🚨 <b>顧問提醒：</b>體重驟降且今日拉肚子，極高機率是脫水，請務必補充水分！";
+          card.style.background = "#fff0f0"; card.style.color = "#e74c3c";
+        } else if(last.sleepStatus === '精神飽滿' && diff < 0) {
+          card.innerHTML = "🌟 <b>顧問讚賞：</b>良好的睡眠帶動了代謝！體重順利下降，請繼續保持！";
+          card.style.background = "#e8f8ef"; card.style.color = "#27ae60";
+        } else {
+          card.innerHTML = "💡 <b>顧問觀察：</b>目前趨勢平穩，穩定的日常就是邁向目標最好的路。";
+          card.style.background = "#f1f2f6"; card.style.color = "#7f8c8d";
+        }
+      }
+
+      // ====== 紀錄功能 ======
+      function checkOldRecord() {
+        const date = document.getElementById('recDate').value;
+        const rec = historyData.find(h => h.rawDate === date);
+        const hint = document.getElementById('oldRecHint');
+        const btn = document.getElementById('saveBtn');
+        if(rec) {
+          document.getElementById('recWt').value = rec.weight;
+          document.querySelector(`input[name="recTime"][value="${rec.timeOfDay}"]`).checked = true;
+          document.querySelector(`input[name="recDig"][value="${rec.digestion}"]`).checked = true;
+          document.querySelector(`input[name="recSleep"][value="${rec.sleepStatus}"]`).checked = true;
+          document.getElementById('recFat').value = rec.bodyFat || "";
+          document.getElementById('recNotes').value = rec.notes || "";
+          hint.innerText = "💡 已載入現有紀錄，修改將直接覆蓋"; hint.style.color = "#e67e22"; hint.style.display = "block";
+          btn.innerText = "更新此筆紀錄";
+        } else {
+          document.getElementById('recWt').value = "";
+          hint.style.display = "none"; btn.innerText = "儲存健康紀錄";
+        }
+      }
+
+      function saveData() {
+        const wt = document.getElementById('recWt').value;
+        if(!wt) return showAlert("請輸入體重","error");
+        document.getElementById('saveBtn').disabled = true;
+        const d = {
+          userName: user.name, height: user.height, weight: wt, date: document.getElementById('recDate').value,
+          timeOfDay: document.querySelector('input[name="recTime"]:checked').value,
+          digestion: document.querySelector('input[name="recDig"]:checked').value,
+          sleepStatus: document.querySelector('input[name="recSleep"]:checked').value,
+          bodyFat: document.getElementById('recFat').value,
+          notes: document.getElementById('recNotes').value
+        };
+        google.script.run.withSuccessHandler(() => {
+          showAlert("🎉 儲存成功！","success");
+          document.getElementById('saveBtn').disabled = false;
+          refreshDashboard(); switchTab('dashboardSection', document.querySelectorAll('.nav-item')[0]);
+        }).saveWeightRecord(d);
+      }
+
+      // ====== 設定功能 ======
+      function fillProfile(data) {
+        document.getElementById('pInitDate').value = data.initDateRaw;
+        document.getElementById('pInitWt').value = data.initialWeight;
+        document.getElementById('pTargetWt').value = data.targetWeight;
+        document.getElementById('pVision').value = data.vision;
+      }
+
+      function saveGoal() {
+        const d = { 
+          userName: user.name, initDate: document.getElementById('pInitDate').value, 
+          initWt: document.getElementById('pInitWt').value, targetWt: document.getElementById('pTargetWt').value, 
+          vision: document.getElementById('pVision').value 
+        };
+        google.script.run.withSuccessHandler(() => showAlert("✅ 目標已更新！","success")).updateUserGoals(d);
+      }
+
+      function savePwd() {
+        const o = document.getElementById('oldP').value, n = document.getElementById('newP').value;
+        if(!o || !n) return showAlert("請填寫完整","error");
+        google.script.run.withSuccessHandler(res => {
+          if(res === "success") { showAlert("✅ 修改成功，請重新登入"); doLogout(); } else showAlert("舊密碼錯誤","error");
+        }).changeUserPassword(user.name, o, n);
+      }
+
+      // ====== 輔助功能 ======
+      function doRegister() {
+        const f = { memberName: document.getElementById('regName').value, account: document.getElementById('regAcc').value, password: document.getElementById('regPwd').value, height: document.getElementById('regHeight').value, birthday: document.getElementById('regBday').value };
+        if(!f.memberName || !f.account || !f.password) return showAlert("請填寫必填欄位","error");
+        google.script.run.withSuccessHandler(res => {
+          if(res === "success") { showAlert("註冊成功！請登入","success"); showView('loginSection'); } else showAlert("帳號已存在","error");
+        }).registerUser(f);
+      }
+      function updateRocHint() { const d = document.getElementById('regBday').value; document.getElementById('rocHint').innerText = d ? `(民國 ${new Date(d).getFullYear()-1911} 年)` : ""; }
+      function togglePwd(id) { const i = document.getElementById(id); i.type = i.type === "password" ? "text" : "password"; }
+      function showAlert(m, t='info') { document.getElementById('alertIcon').innerText = t==='success'?'✅':'💡'; document.getElementById('alertMsg').innerText = m; document.getElementById('customAlertOverlay').style.display='flex'; }
+      function closeAlert() { document.getElementById('customAlertOverlay').style.display='none'; }
+      function doLogout() { liff.logout(); location.reload(); }
+    </script>
+  </body>
+</html>
